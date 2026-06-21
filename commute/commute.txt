@@ -1,0 +1,59 @@
+Tech pack translation solution architect
+
+1. Requirements analysis
+ Tech pack is the key deliverable in the production of clothes, like a design blue print for a building, which conveys the design ideas among garment designers and factories to make sure the product strictly stick to the original design.  In this interview question, there is only one image but in actual situation, there should be a series of images for one cloth and tranlation from English to Chinese is not enough for production environment. Based on my limited understanding in garment industry, I will build my solution with following assumptions:
+a. multi-languages support: since our company have 25 factories scattered in southeast Asia and will collaborate with disigners all around the world, the solution should support most languages in this area.
+b. privacy:  tech packs are critical secrets for a company who produces clothes, we should not use public apis to do the translation, prevent them from leaking to components.
+c.  cheap: there will be tons of tech packs sent to factories every month because the styles of clothing are updating so fast,  this solution will process many many files, it must be cheap enough so we can save money.
+d.  layout keeping: tech pack from different designers or company may vary,  if they are stored in pdf files, the layout of pdfs after translation should keep the same so the design meaning could get exactly transfered.
+e.  UI: this solution should provide user interface for both designers and factories.
+
+2. Solution
+it could be a frontend + backend decoupled application with following thoughts:
+a. frontend: using Next.js to make a page for user to upload tech pack pdf files, after that,  the files will be automatically phased and source language identified, after user select target language, file could be downloaded.
+b. backend: based on fastapi to build a process pipeline for processsing the pdf file,   
+(1)file phasing(using MinerU, can deploy to internal server), get .md, .json, images and layout files.
+(2)do the translation(based on internal model, add industry terminologies to enhance translation precion) on .md file of .json file, strickly keep its structure and image sources.
+(3)re-render to pdf, use translated .md file and orignal images, layout file to generate a new pdf file and give back to frontend.
+
+3. Illustration
+
+
+
+4. Further considerations
+a. maybe pdf file is not the source of Tech pack, should explore more on the source data type for deeper automation process.
+b. as a key data in garment industry, tech pack data governance is a must in data sharing, including standard data structure, data quality, meta data... make every stakeholder clear it and also for data quality control senario.
+c. for better tranlation result, capability for small on-premise model should be enchanced through context, RAG or fine-tuning.
+d. for actual use, also should consider about file storage, access control or further automation support(like making it MCP for agent or transfer the tranlation by a machine readable format for other processing, like transfer some information as parameters to machines in factory)
+
+
+based on above requirements, make a fastapi+next.js application that can be deployed on a cloud server with following needs:
+1. support 5 languages, English, Chinese, Vietnamese, Thai and Japanese. 
+2. support .pdf,.png, .jpg file upload, using mineru pdf engine(through api in .env)
+3. use small llm model Qwen/Qwen3-32B, as settings in .env
+4. support file storage through local minIO
+5. support online display for result pdf, keep the layout as original as possible.
+6. user can download pdf file after processing
+7. use supabase as asccess control defined in .env
+8. user can download translated .md, .json and .pdf files.
+9. support multipages for pdf files
+10. user could see the phasing process
+11. the app will be deployed by docker on  a server( ubuntu 24.04)
+12. the backend and frontend port are defined in .env file 
+13. tha app will use claw.guil.top as domain after deployment
+14. use supabase only for authentication, upload or downloading files should all be handled by our backend 
+15. use skills in .agents folder
+
+make a plan to implementation, if you have any question, ask me before implementation.
+
+i already start docker on this machine, run it through docker to make a test
+
+here are the local images, since download image meet problems, just deploy necessary images by docker, and run backend and frontend locally for quick start
+
+failed, check for errors, since the proessing is too long, i wanna you update the progress more with more details:
+file uploaed-> file phased -> file translated -> file re-render -> file completed
+for each stage, log the process and estimated time remaining. 
+
+use git to init this project
+update .gitignore file
+add git repository:https://github.com/gl8410/pdf-translator.git

@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # Local Object Storage Service (MinIO)
+  minio:
+    image: minio/minio:latest
+    container_name: pdf_translator_minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
+  # FastAPI Backend Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pdf_translator_backend
+    ports:
+      - "7080:7080"
+    env_file:
+      - .env
+    environment:
+      # Override MinIO endpoint to the internal docker network hostname
+      - MINIO_ENDPOINT=minio
+      - DATABASE_URL=sqlite:////workspace/db/translation.db
+    volumes:
+      - backend_db_volume:/workspace/db
+    depends_on:
+      - minio
+    restart: unless-stopped
+
+  # Next.js Frontend Service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pdf_translator_frontend
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      # Inject Next.js client-facing endpoints
+      - NEXT_PUBLIC_BACKEND_URL=http://claw.guil.top
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Nginx Reverse Proxy Router
+  nginx:
+    image: nginx:alpine
+    container_name: pdf_translator_nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  minio_data:
+  backend_db_volume:
