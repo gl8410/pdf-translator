@@ -22,6 +22,6 @@ class Task(SQLModel, table=True):
     pages_count: int = Field(default=1)
     
     # Detailed log processing stages
-    stage: str = Field(default="file uploaded")  # file uploaded -> file parsed -> file translated -> file re-render -> file completed
+    stage: str = Field(default="file uploaed")  # file uploaed -> file phased -> file translated -> file re-render -> file completed
     status_detail: Optional[str] = Field(default="文件已成功上传至存储，等待转换...")
     estimated_time_remaining: Optional[str] = Field(default="120s")

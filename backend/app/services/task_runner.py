@@ -71,7 +71,7 @@ def process_translation_task(task_id: uuid.UUID):
                     task_id, 
                     "CONVERTING", 
                     5.0,
-                    stage="file uploaded",
+                    stage="file uploaed",
                     status_detail="检测到上传文件为图片，正在转换为PDF规格设计图...",
                     estimated_time_remaining="115s"
                 )
@@ -97,7 +97,7 @@ def process_translation_task(task_id: uuid.UUID):
                     task_id, 
                     "CONVERTING", 
                     5.0,
-                    stage="file uploaded",
+                    stage="file uploaed",
                     status_detail="检测到上传文件为PDF，正在初始化分析管线...",
                     estimated_time_remaining="115s"
                 )
@@ -113,7 +113,7 @@ def process_translation_task(task_id: uuid.UUID):
                 task_id, 
                 "MINERU_SUBMITTED", 
                 10.0,
-                stage="file uploaded",
+                stage="file uploaed",
                 status_detail="已成功提交解析任务至 MinerU 引擎，准备接收数据排版分析...",
                 estimated_time_remaining="110s"
             )
@@ -146,7 +146,7 @@ def process_translation_task(task_id: uuid.UUID):
                     task_id, 
                     "MINERU_PARSING", 
                     total_progress,
-                    stage="file parsed",
+                    stage="file phased",
                     status_detail=f"MinerU 排版解析中: {state_cn} ({percent}%)",
                     estimated_time_remaining=f"{rem_sec}s"
                 )
@@ -173,7 +173,7 @@ def process_translation_task(task_id: uuid.UUID):
                 "MINERU_DONE", 
                 72.0, 
                 pages_count=pages_count,
-                stage="file parsed",
+                stage="file phased",
                 status_detail="排版解析已完成，正在解压排版素材及高清切图...",
                 estimated_time_remaining="45s"
             )
@@ -224,8 +224,27 @@ def process_translation_task(task_id: uuid.UUID):
                 "TRANSLATING", 
                 90.0,
                 stage="file translated",
-                status_detail="行业术语级翻译已全部完成，准备重组文档布局...",
-                estimated_time_remaining="12s"
+                status_detail="行业术语级翻译已全部完成，正在对设计图内标签进行智能识别与翻译...",
+                estimated_time_remaining="15s"
+            )
+            
+            try:
+                translated_markdown = translator.translate_images_in_markdown(
+                    translated_markdown,
+                    extracted_assets_dir,
+                    source_lang,
+                    target_lang
+                )
+            except Exception as img_err:
+                logger.error(f"Image translation failed for task {task_id}: {str(img_err)}", exc_info=True)
+                
+            update_task_progress(
+                task_id, 
+                "TRANSLATING", 
+                93.0,
+                stage="file translated",
+                status_detail="设计图翻译完成，准备重组文档布局...",
+                estimated_time_remaining="8s"
             )
             
             # 6. Re-generate PDF via WeasyPrint

@@ -1,9 +1,9 @@
 version: '3.8'
 
 services:
-  # Local Object Storage Service (MinIO)
+  # Local Object Storage Service (MinIO) using domestic mirror
   minio:
-    image: minio/minio:latest
+    image: docker.m.daocloud.io/minio/minio:latest
     container_name: pdf_translator_minio
     command: server /data --console-address ":9001"
     ports:
@@ -19,53 +19,43 @@ services:
   # FastAPI Backend Service
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: pdf_translator_backend
-    ports:
-      - "7080:7080"
+    volumes:
+      - ./translation.db:/workspace/translation.db
+    environment:
+      - MINIO_ENDPOINT=minio
     env_file:
       - .env
-    environment:
-      # Override MinIO endpoint to the internal docker network hostname
-      - MINIO_ENDPOINT=minio
-      - DATABASE_URL=sqlite:////workspace/db/translation.db
-    volumes:
-      - backend_db_volume:/workspace/db
+    restart: unless-stopped
     depends_on:
       - minio
-    restart: unless-stopped
 
   # Next.js Frontend Service
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: frontend/Dockerfile
     container_name: pdf_translator_frontend
-    ports:
-      - "8080:8080"
     env_file:
       - .env
-    environment:
-      # Inject Next.js client-facing endpoints
-      - NEXT_PUBLIC_BACKEND_URL=http://claw.guil.top
+    restart: unless-stopped
     depends_on:
       - backend
-    restart: unless-stopped
 
-  # Nginx Reverse Proxy Router
+  # Nginx Reverse Proxy Router using domestic mirror
   nginx:
-    image: nginx:alpine
+    image: docker.m.daocloud.io/library/nginx:alpine
     container_name: pdf_translator_nginx
     ports:
       - "80:80"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    restart: unless-stopped
     depends_on:
       - backend
       - frontend
-    restart: unless-stopped
 
 volumes:
   minio_data:
-  backend_db_volume:

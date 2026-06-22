@@ -34,8 +34,8 @@ const LANGUAGES = [
 ];
 
 const STAGES = [
-  { key: 'file uploaded', label: '上传文件' },
-  { key: 'file parsed', label: '排版解析' },
+  { key: 'file uploaed', label: '上传文件' },
+  { key: 'file phased', label: '排版解析' },
   { key: 'file translated', label: '智能翻译' },
   { key: 'file re-render', label: '合成渲染' },
   { key: 'file completed', label: '翻译完成' }
@@ -400,7 +400,7 @@ export default function Dashboard() {
                               <div className="mt-3 bg-slate-50 border border-slate-200/60 rounded-xl p-3.5 max-w-3xl shadow-sm">
                                 <div className="flex items-center justify-between gap-1 mb-3">
                                   {STAGES.map((s, idx) => {
-                                    const currentIdx = STAGES.findIndex(stage => stage.key === (task.stage || 'file uploaded'));
+                                    const currentIdx = STAGES.findIndex(stage => stage.key === (task.stage || 'file uploaed'));
                                     const isDone = idx < currentIdx;
                                     const isActive = idx === currentIdx;
 

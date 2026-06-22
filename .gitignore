@@ -52,4 +52,5 @@ Thumbs.db
 # Temporary and local scratch files
 scratch/
 testdata/
-/.agents
+translation.db
+.agents/
